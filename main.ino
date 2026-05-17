@@ -1,12 +1,21 @@
+#include <LiquidCrystal_I2C.h>
+
+
 const int TRIG_PIN = 14;
 const int ECHO_PIN = 12;
-const int LED_PIN = 5;
 
-#define SOUND_SPEED 0.034 // cm/us
+const int SCL_PIN = 5;
+const int SDA_PIN = 4;
+
+const int LED_PIN = 13;
+
+#define SOUND_SPEED 0.034 // in cm/µs
 
 long duration;
 float distance;
 float brightness;
+
+LiquidCrystal_I2C lcd(0x27, 16, 2); // configure display
 
 void setup() {
   Serial.begin(115200);
@@ -17,11 +26,13 @@ void setup() {
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
 
+  lcd.init();
+  lcd.backlight();
+
   Serial.println("setup");
 }
 
 void loop() {
-  // CH_SR04
   digitalWrite(TRIG_PIN, LOW);
   delayMicroseconds(2);
 
@@ -35,6 +46,10 @@ void loop() {
 
   Serial.println("Distance: " + String(distance) + "cm");
 
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print(String(distance) + "cm");
+
   brightness = distance - 5;
   if(brightness > 20) {
     brightness = 255;
@@ -45,10 +60,5 @@ void loop() {
 
   analogWrite(LED_PIN, brightness);
 
-  delay(200);
-  
-  //digitalWrite(LED_PIN, HIGH);
-  //delay(1000);
-  //digitalWrite(LED_PIN, LOW);
-  //delay(1000);
+  delay(100);
 }
